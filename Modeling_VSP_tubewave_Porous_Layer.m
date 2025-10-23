@@ -835,7 +835,6 @@ fpT_est2=fft(pT_est_down);
 ifmax=6;
 
 if(verbose_fig)
-
     figure;
     subplot(121),plot(fvec_est(2:ifmax),abs(fpT_est(2:ifmax)./fpinc_est(2:ifmax)),'.-')
     hold on;plot(wvec_proc/2/pi,abs(pt_gen_up./pt_direct0),'r-') %exact
@@ -848,7 +847,6 @@ if(verbose_fig)
     legend('Haskel','Exact')
     title('Pdown-Pinc ratio')
     grid on;
-
 end
 
 
@@ -858,9 +856,7 @@ irec_H1=find(abs(zvec_rec-20+10.0)<0.001);
 irec_H2=find(abs(zvec_rec-20-10.0)<0.001);
 
 %%final figure
-disp('Output result is saved as Modeling_VSP_tubewave_Porous_Layer_Ratio.png')
 
-figure;
 plot(wvec_proc/2/pi,abs(pt_gen_up./pt_direct0),'r-') %exact
 hold on;plot(wvec_proc/2/pi,abs(pt_gen_low./pt_direct0),'b-') %exact
 ylabel('Tube-to-P-wave amplitude ratio')
@@ -868,30 +864,40 @@ xlabel('Frequency (Hz')
 legend('Upgoing','Downgoing')
 axis([0 400 0 1.0])
 grid on;
-print(gcf,'Modeling_VSP_tubewave_Porous_Layer_Ratio.png','-dpng')
 
 disp('Output result is saved as Modeling_VSP_tubewave_Porous_Layer.png')
 
-figure('Position',[0 1000 600 800]);
-subplot(4,1,[1 2]),imagesc(tvec+delay_Haskel,zvec_rec-20,data_B.',[-0.03 0.03]);
+figure('Position',[0 1000 600 1000]);
+subplot(5,1,[1 2]),imagesc(tvec+delay_Haskel,zvec_rec-20,data_B.',[-0.03 0.03]);
+hold on;plot([0 0.02],[-0.5 -0.5],'k--')
+hold on;plot([0 0.02],[0.5 0.5],'k--')
 h=colorbar;ylabel(h,'Pressure (Pa)')
 title("Borehole response")
 ylabel('Receiver depth (m)');xlabel('Time (s)')
 axis([0 0.02 -20 20])
 pbaspect([1 2 1])
 
-subplot(4,1,3),plot(tvec(:)+delay_Haskel,data_B(:,irec_H1))
+subplot(5,1,3),plot(tvec(:)+delay_Haskel,data_B(:,irec_H1))
 xlabel('Lapse time (s)')
 ylabel('Pressure (Pa)')
 title('-10.00m')
 tmpa=axis;axis([0 0.02 -0.03 0.03])
 grid on;
-subplot(4,1,4),plot(tvec+delay_Haskel,data_B(:,irec_H2))
+subplot(5,1,4),plot(tvec+delay_Haskel,data_B(:,irec_H2))
 xlabel('Lapse time (s)')
 ylabel('Pressure (Pa)')
 title('+10.00m')
 tmpa=axis;axis([0 0.02 -0.03 0.03])
 grid on;
+
+subplot(5,1,5),plot(wvec_proc/2/pi,abs(pt_gen_up./pt_direct0),'r-') %exact
+hold on;plot(wvec_proc/2/pi,abs(pt_gen_low./pt_direct0),'b-') %exact
+ylabel('Tube-to-P-wave amplitude ratio')
+xlabel('Frequency (Hz')
+legend('Upgoing','Downgoing','Location','northeastoutside')
+axis([0 400 0 1.0])
+grid on;
+pbaspect([1 0.4 1])
 
 print(gcf,'Modeling_VSP_tubewave_Porous_Layer.png','-dpng')
 

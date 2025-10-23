@@ -761,12 +761,15 @@ end
 
 
 
+zn_org=[-10 0 1]; % size n-1. The depth of boundaries (m). 
+rn=[0.055 0.055 0.065 0.065]; %size n. Borehole radius (m)
 
 %%final figure
 disp('Output result is saved as Modeling_VSP_tubewave_Caliper_Change.png')
 
 figure('Position',[0 1000 600 800]);
 subplot(4,1,[1 2]),imagesc(tvec+delay_Haskel,zvec_rec,data_B.',[-0.12 0.12]);
+hold on;plot([0 0.02],[0 0],'k--')
 h=colorbar;ylabel(h,'Pressure (Pa)')
 title("Borehole response")
 ylabel('Receiver depth (m)');xlabel('Time (s)')

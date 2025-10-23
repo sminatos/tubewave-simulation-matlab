@@ -791,6 +791,7 @@ disp('Output result is saved as Modeling_VSP_tubewave_Elastic_Layer.png')
 
 figure('Position',[0 1000 600 800]);
 subplot(4,1,[1 2]),imagesc(tvec+delay_Haskel,zvec_rec,data_B.',[-0.42 0.42]);
+hold on;plot([0 0.02],[0 0],'k--')
 h=colorbar;ylabel(h,'Pressure (Pa)')
 title("Borehole response")
 ylabel('Receiver depth (m)');xlabel('Time (s)')

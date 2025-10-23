@@ -18,5 +18,7 @@ In this case, the VSP response contains elastic waves and Stoneley waves (_tube 
 
 - [Modeling_VSP_tubewave_Caliper.m](/Modeling_VSP_tubewave_Caliper.m): A water-filled borehole is located at a homogeneous elastic half-space. Tube wave is generated at the radius change due to an interaction with a P wave. Analytical solutions are also provided.
 
+- [Modeling_VSP_tubewave_Elastic_3Layer.m](/Modeling_VSP_tubewave_Elastic_3Layer.m): A water-filled borehole located in a three-layer purely elastic medium. This example is analogous to Modeling_VSP_tubewave_Porous_Layer.m, but the middle layer is replaced by an elastic layer (i.e., no poroelastic effects). Tube waves are generated at the elastic impedance contrasts as the incident P wave travels downward across the three layers. Analytical solutions are also provided.
+
 ## References
 - Minato et al. (2021), arXiv:2112.03410 [physics.geo-ph] (available at http://arxiv.org/abs/2112.03410).

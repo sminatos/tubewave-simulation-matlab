@@ -730,7 +730,7 @@ T=2*Rho0/Vp0/(Rho1/Vp0+Rho0/Vp1); %down-down
 VT0=sqrt(Vf^2/(1+Rhof*Vf^2/(Rho0*Vs0^2)));
 VT1=sqrt(Vf^2/(1+Rhof*Vf^2/(Rho1*Vs1^2)));
 
-iw=100;%dummy
+iw=10;%dummy
 w=wvec_proc(iw);
 kp0=wvec_proc(iw)/Vp0;
 kp1=wvec_proc(iw)/Vp1;

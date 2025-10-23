@@ -27,6 +27,9 @@
 clear all
 close all
 
+t_cpu_start = cputime;
+t_wall_start = tic;
+
 Flag_Skempton=1; 
 
 
@@ -719,6 +722,11 @@ figure;imagesc(zvec_rec,tvec,data_B);colorbar;
 title("Borehole response")
 xlabel('Receiver depth (m)');ylabel('Time (s)')
 
+cpu_time = cputime - t_cpu_start;
+wall_time = toc(t_wall_start);
+
+fprintf('CPU time: %.3f sec\n', cpu_time);
+fprintf('Real time: %.3f sec\n', wall_time);
 
 %return
 

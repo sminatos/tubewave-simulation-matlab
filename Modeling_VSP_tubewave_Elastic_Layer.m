@@ -27,6 +27,7 @@ close all
 
 Flag_Skempton=1; 
 
+verbose_fig=0; %==1 produces more figures
 
 if(Flag_Skempton)
     disp('==========================')
@@ -86,8 +87,9 @@ Ricker=2*pi^2*f0^2*(1.0 - 2.0*(pi^2)*(f0^2)*((tvec-delay).^2)) .* exp(-(pi^2)*(f
 Ricker=Ricker./max(abs(Ricker));
 
 fRicker=conj(fft(Ricker)); %MATLAB FT -> Aki-Richards FT
-figure;plot(abs(fft(Ricker)))
-
+if(verbose_fig)
+    figure;plot(abs(fft(Ricker)))
+end
 
 %Plotting the model
 figure;
@@ -253,10 +255,11 @@ fdata=conj(fdata); %Aki-Richards FT -> MATLAB FT
 data=ifft(fdata,[],2,'symmetric');
 data_E=data.';
 
-figure;imagesc(zvec_rec,tvec,data_E);colorbar;
-title("Elastic wave (VZ)")
-xlabel('Receiver depth (m)');ylabel('Time (s)')
-
+if(verbose_fig)
+    figure;imagesc(zvec_rec,tvec,data_E);colorbar;
+    title("Elastic wave (VZ)")
+    xlabel('Receiver depth (m)');ylabel('Time (s)')
+end
 
 %==================================================================
 %   1D Propagator-matrix method: Calculation of a borehole pressure 
@@ -691,9 +694,11 @@ fdata=conj(fdata); %Aki-Richards FT -> MATLAB FT
 data=ifft(fdata,[],2,'symmetric');
 data_B=data.';
 
-figure;imagesc(zvec_rec,tvec,data_B);colorbar;
-title("Borehole response")
-xlabel('Receiver depth (m)');ylabel('Time (s)')
+if(verbose_fig)
+    figure;imagesc(zvec_rec,tvec,data_B);colorbar;
+    title("Borehole response")
+    xlabel('Receiver depth (m)');ylabel('Time (s)')
+end
 
 %%Comparison with analytical solutions
 disp('Comparison with analytical solutions...')
@@ -760,8 +765,39 @@ p_gen1=Rhof*VT1*w*2*k1*kp1/(kp1^2-k1^2)*AP1*(...
 
 delay_Haskel=-0.004;
 
-figure;
-subplot(211),plot(tvec+delay_Haskel,data_B(:,irec_H1))
+if(verbose_fig)
+    figure;
+    subplot(211),plot(tvec+delay_Haskel,data_B(:,irec_H1))
+    hold on;plot([0.003 0.004],[1 1]*p_direct0,'k-','linewidth',2)
+    hold on;plot([0.008 0.009],[1 1]*p_reflect0,'k-','linewidth',2)
+    hold on;plot([0.013 0.014],[1 1]*p_gen0,'k-','linewidth',2)
+    xlabel('Lapse time (s)')
+    ylabel('Pressure (Pa)')
+    title('-10.05m')
+    tmpa=axis;axis([0 0.02 -0.11 0.05])
+    grid on;
+    subplot(212),plot(tvec+delay_Haskel,data_B(:,irec_H2))
+    hold on;plot([0.0085 0.01],[1 1]*p_direct1,'k-','linewidth',2)
+    hold on;plot([0.015 0.016],[1 1]*p_gen1,'k-','linewidth',2)
+    xlabel('Lapse time (s)')
+    ylabel('Pressure (Pa)')
+    title('+10.05m')
+    tmpa=axis;axis([0 0.02 -0.4 0.2])
+    grid on;
+end
+
+%%final figure
+disp('Output result is saved as Modeling_VSP_tubewave_Elastic_Layer.png')
+
+figure('Position',[0 1000 600 800]);
+subplot(4,1,[1 2]),imagesc(tvec+delay_Haskel,zvec_rec,data_B.',[-0.42 0.42]);
+h=colorbar;ylabel(h,'Pressure (Pa)')
+title("Borehole response")
+ylabel('Receiver depth (m)');xlabel('Time (s)')
+axis([0 0.02 -20 20])
+pbaspect([1 2 1])
+
+subplot(4,1,3),plot(tvec+delay_Haskel,data_B(:,irec_H1))
 hold on;plot([0.003 0.004],[1 1]*p_direct0,'k-','linewidth',2)
 hold on;plot([0.008 0.009],[1 1]*p_reflect0,'k-','linewidth',2)
 hold on;plot([0.013 0.014],[1 1]*p_gen0,'k-','linewidth',2)
@@ -770,7 +806,7 @@ ylabel('Pressure (Pa)')
 title('-10.05m')
 tmpa=axis;axis([0 0.02 -0.11 0.05])
 grid on;
-subplot(212),plot(tvec+delay_Haskel,data_B(:,irec_H2))
+subplot(4,1,4),plot(tvec+delay_Haskel,data_B(:,irec_H2))
 hold on;plot([0.0085 0.01],[1 1]*p_direct1,'k-','linewidth',2)
 hold on;plot([0.015 0.016],[1 1]*p_gen1,'k-','linewidth',2)
 xlabel('Lapse time (s)')
@@ -779,3 +815,4 @@ title('+10.05m')
 tmpa=axis;axis([0 0.02 -0.4 0.2])
 grid on;
 
+print(gcf,'Modeling_VSP_tubewave_Elastic_Layer.png','-dpng')

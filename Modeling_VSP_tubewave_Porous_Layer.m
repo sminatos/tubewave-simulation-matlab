@@ -27,7 +27,13 @@
 clear all
 close all
 
+t_cpu_start = cputime;
+t_wall_start = tic;
+
 Flag_Skempton=1; 
+
+verbose_fig=0; %==1 produces more figures
+
 
 
 if(Flag_Skempton)
@@ -110,8 +116,10 @@ Ricker=2*pi^2*f0^2*(1.0 - 2.0*(pi^2)*(f0^2)*((tvec-delay).^2)) .* exp(-(pi^2)*(f
 Ricker=Ricker./max(abs(Ricker));
 
 fRicker=conj(fft(Ricker)); %MATLAB FT -> Aki-Richards FT
-figure;plot(abs(fft(Ricker)))
 
+if(verbose_fig)
+    figure;plot(abs(fft(Ricker)))
+end
 
 %Plotting the model
 figure;
@@ -277,10 +285,11 @@ fdata=conj(fdata); %Aki-Richards FT -> MATLAB FT
 data=ifft(fdata,[],2,'symmetric');
 data_E=data.';
 
-figure;imagesc(zvec_rec,tvec,data_E);colorbar;
-title("Elastic wave (VZ)")
-xlabel('Receiver depth (m)');ylabel('Time (s)')
-
+if(verbose_fig)
+    figure;imagesc(zvec_rec,tvec,data_E);colorbar;
+    title("Elastic wave (VZ)")
+    xlabel('Receiver depth (m)');ylabel('Time (s)')
+end
 
 %==================================================================
 %   1D Propagator-matrix method: Calculation of a borehole pressure 
@@ -715,10 +724,19 @@ fdata=conj(fdata); %Aki-Richards FT -> MATLAB FT
 data=ifft(fdata,[],2,'symmetric');
 data_B=data.';
 
-figure;imagesc(zvec_rec,tvec,data_B);colorbar;
-title("Borehole response")
-xlabel('Receiver depth (m)');ylabel('Time (s)')
+if(verbose_fig)
 
+    figure;imagesc(zvec_rec,tvec,data_B);colorbar;
+    title("Borehole response")
+    xlabel('Receiver depth (m)');ylabel('Time (s)')
+
+end
+
+cpu_time = cputime - t_cpu_start;
+wall_time = toc(t_wall_start);
+
+fprintf('CPU time: %.3f sec\n', cpu_time);
+fprintf('Real time: %.3f sec\n', wall_time);
 
 %return
 
@@ -795,15 +813,15 @@ vzinc_est=interp1(tvec,test_trace_E,tvec_intp);
 pT_est_up=interp1(tvec-TT,test_trace,tvec_intp);
 pT_est_down=interp1(tvec-TT2,test_trace2,tvec_intp);
 
-
-figure;
-subplot(211),plot(tvec,test_trace)
-subplot(212),plot(tvec_intp,pinc_est,'k-')
-hold on;plot(tvec_intp,pT_est_up,'r-')
-hold on;plot(tvec_intp,pT_est_down,'b-')
-legend('inc','up','down')
-grid on;
-
+if(verbose_fig)
+    figure;
+    subplot(211),plot(tvec,test_trace)
+    subplot(212),plot(tvec_intp,pinc_est,'k-')
+    hold on;plot(tvec_intp,pT_est_up,'r-')
+    hold on;plot(tvec_intp,pT_est_down,'b-')
+    legend('inc','up','down')
+    grid on;
+end
 
 % $$$ return
 
@@ -816,19 +834,71 @@ fpT_est2=fft(pT_est_down);
 
 ifmax=6;
 
-figure;
-subplot(121),plot(fvec_est(2:ifmax),abs(fpT_est(2:ifmax)./fpinc_est(2:ifmax)),'.-')
-hold on;plot(wvec_proc/2/pi,abs(pt_gen_up./pt_direct0),'r-') %exact
-title('Pup-Pinc ratio')
-legend('Haskel','Exact')
+if(verbose_fig)
+    figure;
+    subplot(121),plot(fvec_est(2:ifmax),abs(fpT_est(2:ifmax)./fpinc_est(2:ifmax)),'.-')
+    hold on;plot(wvec_proc/2/pi,abs(pt_gen_up./pt_direct0),'r-') %exact
+    title('Pup-Pinc ratio')
+    legend('Haskel','Exact')
+    grid on;
+
+    subplot(122),plot(fvec_est(2:ifmax),abs(fpT_est2(2:ifmax)./fpinc_est(2:ifmax)),'.-')
+    hold on;plot(wvec_proc/2/pi,abs(pt_gen_low./pt_direct0),'r-') %exact
+    legend('Haskel','Exact')
+    title('Pdown-Pinc ratio')
+    grid on;
+end
+
+
+
+delay_Haskel=-0.008725;
+irec_H1=find(abs(zvec_rec-20+10.0)<0.001);
+irec_H2=find(abs(zvec_rec-20-10.0)<0.001);
+
+%%final figure
+
+plot(wvec_proc/2/pi,abs(pt_gen_up./pt_direct0),'r-') %exact
+hold on;plot(wvec_proc/2/pi,abs(pt_gen_low./pt_direct0),'b-') %exact
+ylabel('Tube-to-P-wave amplitude ratio')
+xlabel('Frequency (Hz')
+legend('Upgoing','Downgoing')
+axis([0 400 0 1.0])
 grid on;
 
-subplot(122),plot(fvec_est(2:ifmax),abs(fpT_est2(2:ifmax)./fpinc_est(2:ifmax)),'.-')
-hold on;plot(wvec_proc/2/pi,abs(pt_gen_low./pt_direct0),'r-') %exact
-legend('Haskel','Exact')
-title('Pdown-Pinc ratio')
+disp('Output result is saved as Modeling_VSP_tubewave_Porous_Layer.png')
+
+figure('Position',[0 1000 600 1000]);
+subplot(5,1,[1 2]),imagesc(tvec+delay_Haskel,zvec_rec-20,data_B.',[-0.03 0.03]);
+hold on;plot([0 0.02],[-0.5 -0.5],'k--')
+hold on;plot([0 0.02],[0.5 0.5],'k--')
+h=colorbar;ylabel(h,'Pressure (Pa)')
+title("Borehole response")
+ylabel('Receiver depth (m)');xlabel('Time (s)')
+axis([0 0.02 -20 20])
+pbaspect([1 2 1])
+
+subplot(5,1,3),plot(tvec(:)+delay_Haskel,data_B(:,irec_H1))
+xlabel('Lapse time (s)')
+ylabel('Pressure (Pa)')
+title('-10.00m')
+tmpa=axis;axis([0 0.02 -0.03 0.03])
+grid on;
+subplot(5,1,4),plot(tvec+delay_Haskel,data_B(:,irec_H2))
+xlabel('Lapse time (s)')
+ylabel('Pressure (Pa)')
+title('+10.00m')
+tmpa=axis;axis([0 0.02 -0.03 0.03])
 grid on;
 
+subplot(5,1,5),plot(wvec_proc/2/pi,abs(pt_gen_up./pt_direct0),'r-') %exact
+hold on;plot(wvec_proc/2/pi,abs(pt_gen_low./pt_direct0),'b-') %exact
+ylabel('Tube-to-P-wave amplitude ratio')
+xlabel('Frequency (Hz')
+legend('Upgoing','Downgoing','Location','northeastoutside')
+axis([0 400 0 1.0])
+grid on;
+pbaspect([1 0.4 1])
 
+print(gcf,'Modeling_VSP_tubewave_Porous_Layer.png','-dpng')
 
 
